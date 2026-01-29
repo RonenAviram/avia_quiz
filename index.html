@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מבחן הגיסות של רונן</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; overflow: hidden; }
+        #quiz-container { background: white; padding: 2rem; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.15); width: 90%; max-width: 450px; text-align: center; position: relative; max-height: 90vh; overflow-y: auto; }
+        .hidden { display: none; }
+        h1 { color: #2c3e50; font-size: 1.6rem; margin-bottom: 10px; }
+        h2 { color: #34495e; font-size: 1.3rem; margin-bottom: 1rem; }
+        .profile-img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 4px solid #e67e22; margin-bottom: 15px; }
+        .result-img { width: 180px; border-radius: 15px; margin-bottom: 15px; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        input[type="text"] { padding: 12px; border: 1px solid #ddd; border-radius: 10px; margin-bottom: 15px; width: 100%; box-sizing: border-box; font-size: 1rem; text-align: center; }
+        .form-label { display: block; text-align: right; margin-bottom: 5px; font-weight: bold; font-size: 0.9rem; }
+        button { padding: 12px; border: none; border-radius: 10px; background-color: #e67e22; color: white; cursor: pointer; font-size: 1rem; font-weight: bold; transition: 0.2s; width: 100%; }
+        button:active { transform: scale(0.98); }
+        .quiz-btn { background-color: #3498db; }
+        .lifeline-btn { background-color: #95a5a6; margin-top: 15px; font-size: 0.8rem; }
+        .whatsapp-btn { background-color: #25D366; margin-top: 20px; }
+        #timer-bar { width: 100%; height: 8px; background: #eee; border-radius: 4px; margin-bottom: 15px; overflow: hidden; }
+        #timer-progress { width: 100%; height: 100%; background: #e74c3c; transition: width 1s linear; }
+        .checkbox-container { display: flex; align-items: flex-start; gap: 10px; text-align: right; margin-top: 15px; font-size: 0.9rem; }
+        #lifeline-text { background: #f9f9f9; border: 1px dashed #7f8c8d; border-radius: 8px; padding: 10px; margin-top: 10px; font-size: 0.9rem; color: #d35400; display: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <div id="welcome-screen">
+        <img src="https://media.licdn.com/dms/image/v2/D4D03AQFTtfsTfw7s3w/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1733063663559?e=1771459200&v=beta&t=m1Ji5KEUOLn4smFhzLdMsufOaOqCHYYNuC_6Dn-SO0I" class="profile-img">
+        <h1>דייט של אביה יקר,</h1>
+        <p>ברוכים הבאים למבחן החשוב ביותר שתעבור בחייך:<br><strong>"האם אתה מתאים להיות גיס של רונן?"</strong></p>
+        <p>אני יודע, אתה מתרגש. אני יכול להרגיע אותך, רוב אוכלוסיית העולם לא מתאימה.</p>
+        <button onclick="goToDetails()">אני מוכן למבחן (נראה לי)</button>
+    </div>
+
+    <div id="details-screen" class="hidden">
+        <h2>בוא נבין עם מי יש לנו עסק</h2>
+        
+        <label class="form-label">שם מלא (כפי שמופיע בצו ההרחקה מהאקסית):</label>
+        <input type="text" id="user-name" placeholder="ישראל ישראלי">
+
+        <label class="form-label">מצב משפחתי:</label>
+        <div class="options" style="margin-bottom: 15px;">
+            <button class="quiz-btn" style="font-weight: normal; font-size: 0.9rem;" onclick="selectStatus(this)">רווק ונואש</button>
+            <button class="quiz-btn" style="font-weight: normal; font-size: 0.9rem;" onclick="selectStatus(this)">גרוש + כלב שחושב שהוא בן אדם</button>
+            <button class="quiz-btn" style="font-weight: normal; font-size: 0.9rem;" onclick="selectStatus(this)">במערכת יחסים מורכבת עם אביה</button>
+        </div>
+
+        <label class="form-label">כמה אתה מפחד מרונן מ-1 עד 10?</label>
+        <input type="text" id="fear-level" placeholder="11">
+
+        <div class="checkbox-container">
+            <input type="checkbox" id="health-check">
+            <label for="health-check">אני מצהיר בזאת שאני כשיר גופנית לעמוד בפרצי הצחוק הבלתי נשלטים שיתקפו אותי בעקבות חוש ההומור המשובח של רונן.</label>
+        </div>
+
+        <button onclick="startQuiz()" style="margin-top: 20px;">שלח הצהרה והתחל במבחן</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+        <div id="timer-bar"><div id="timer-progress"></div></div>
+        <h2 id="question-text"></h2>
+        <div id="options-container" class="options"></div>
+        <button id="lifeline-trigger" class="lifeline-btn" onclick="revealLifeline()">🆘 גלגל הצלה: תתקשר לרונן</button>
+        <div id="lifeline-text"></div>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <img id="result-image" src="" class="result-img">
+        <div id="rating-display" style="font-size: 1.4rem; font-weight: bold; color: #2c3e50;"></div>
+        <div id="score-display" style="font-size: 2.5rem; color: #e67e22; margin: 10px 0; font-weight: bold;"></div>
+        <p id="feedback-text" style="font-size: 1.1rem; font-weight: bold; padding: 0 10px;"></p>
+        <button class="whatsapp-btn" onclick="shareToWhatsApp()">📢 דווח לרונן על התוצאה</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "מה עמדתך לגבי ספורט?", a: ["גם לצפות וגם לעשות", "מעדיף לצפות / אוהב מאוד", "מה לי ולזה"] },
+        { q: "מה סוג ההומור האהוב עליך?", a: ["תלמודי / תנ\"כי", "בדיחות אבא", "בדיחות ג'רי סיינפלד"] },
+        { q: "מה דעתך על אדם שרץ מרתון ורוכב על אופניים?", a: ["הערצה מוחלטת, מודל לחיקוי והשראה", "נשמע כמו מישהו עם משמעת עצמית גבוהה", "למה לרוץ אם אפשר לנסוע?"] },
+        { q: "מה דעתך על כדורגל ישראלי?", a: ["אין דבר כזה כדורגל ישראלי", "מחבב, אבל לא שרוף", "הפועל קטמון בדם שלי!"] },
+        { q: "איפה אתה מדרג את עצמך על הציר הדתי-חילוני?", a: ["דתל\"ש / חילוני", "פרפורמר", "דתי"] },
+        { q: "מהו סוג האוכל האהוב עליך?", a: ["כל מטבח שיהיה - סיני / מרוקאי / אשכנזי - רק תביא", "בשר בשר ועוד בשר", "חשוב לי איך האוכל נראה בצלחת"] },
+        { q: "האם תרצה שאשלח לך את המתכון לקרקרים האגדיים שלי?", a: ["כן! אני כבר בונה עליהם לארוחה הבאה", "אשמח לטעום קודם", "לא תודה, אני נמנע מפחמימות"] },
+        { q: "האם בעתיד תבקש ממני להחליף קקה לילדים שלך ושל אביוקה?", a: ["בחיים לא, אני לוקח אחריות מלאה", "אולי במקרי חירום קשים במיוחד", "בטח, דוד זה סוג של בייביסיטר בחינם"] },
+        { q: "מיהו הגיס האהוב עליך, ולמה דווקא רונן?", a: ["רונן, בגלל הכריזמה והאפייה", "רונן, פשוט כי אין לי ברירה אחרת", "אני צריך להכיר את שאר המשפחה קודם"] },
+        { q: "שאלה אחרונה לסיכום: מה התשובה לדעתך?", a: ["זאת", "נראה לי זאת", "דווקא זאת"] }
+    ];
+
+    let currentStep = 0;
+    let totalScore = 0;
+    let timeLeft = 10;
+    let timerInterval;
+
+    function goToDetails() {
+        document.getElementById('welcome-screen').classList.add('hidden');
+        document.getElementById('details-screen').classList.remove('hidden');
+    }
+
+    function selectStatus(btn) {
+        const btns = btn.parentElement.querySelectorAll('button');
+        btns.forEach(b => b.style.backgroundColor = '#3498db');
+        btn.style.backgroundColor = '#2ecc71';
+    }
+
+    function startQuiz() {
+        if (!document.getElementById('health-check').checked) {
+            alert("חובה לאשר כשירות לצחוק לפני שמתחילים!");
+            return;
+        }
+        document.getElementById('details-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        clearInterval(timerInterval);
+        if (currentStep >= questions.length) return showResult();
+
+        document.getElementById('lifeline-text').style.display = 'none';
+        document.getElementById('lifeline-trigger').style.display = 'block';
+        timeLeft = 10;
+        updateTimerBar();
+        
+        const item = questions[currentStep];
+        document.getElementById('question-text').innerText = item.q;
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        
+        const pointsMapping = [10, 5, 0];
+        item.a.forEach((text, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'quiz-btn';
+            btn.innerText = text;
+            btn.onclick = () => nextStep(pointsMapping[index]);
+            container.appendChild(btn);
+        });
+
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            updateTimerBar();
+            if (timeLeft <= 0) nextStep(0);
+        }, 1000);
+    }
+
+    function updateTimerBar() {
+        document.getElementById('timer-progress').style.width = (timeLeft * 10) + "%";
+    }
+
+    function nextStep(points) {
+        totalScore += points;
+        currentStep++;
+        renderQuestion();
+    }
+
+    function revealLifeline() {
+        const lifelineBox = document.getElementById('lifeline-text');
+        lifelineBox.innerText = "רונן מוסר: אם אתה צריך עזרה אתה כנראה לא בכיוון! תסתדר לבד!";
+        lifelineBox.style.display = 'block';
+        document.getElementById('lifeline-trigger').style.display = 'none';
+    }
+
+    function showResult() {
+        clearInterval(timerInterval);
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        
+        const finalScore = totalScore;
+        document.getElementById('score-display').innerText = finalScore + "/100";
+        
+        const img = document.getElementById('result-image');
+        const rating = document.getElementById('rating-display');
+        const feedback = document.getElementById('feedback-text');
+
+        if (finalScore >= 90) {
+            img.src = "https://media.licdn.com/dms/image/v2/D4D03AQFTtfsTfw7s3w/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1733063663559?e=1771459200&v=beta&t=m1Ji5KEUOLn4smFhzLdMsufOaOqCHYYNuC_6Dn-SO0I";
+            rating.innerText = "אתה גיס מהאגדות!";
+            feedback.innerText = "ברוך הבא למשפחה! את העניינים עם אביה תסדר לבד, אבל מבחינתי אתה מוזמן להיות גיס מן המניין! כמה טוב לקבל מישהו שמבין שאין דבר כזה כדורגל ישראלי, אוהב ספורט אמיתי ולא מצפה ממני להחליף קקה. אני כבר לא יכול לחכות לשמוע אותך צוחק מהבדיחה שלי על אלישע הנביא והדובים! ברוך הבא יא אח!";
+        } else if (finalScore >= 60) {
+            img.src = "https://lh5.googleusercontent.com/2DlL9AxspJ6nrLgCZWKkhVaWBAgarUxcQujUs7T_8O2PGB3460b3h4knXkCpwwAvMCla1NirXzhdPnbvTw3mlJbuH-UkUvE19vDNQqWcILgRAjPuNTJ1v0l86ivL0bAhV7O-jb_p";
+            rating.innerText = "אתה בסדר.";
+            feedback.innerText = "עברת בקושי, כמו הליגה הישראלית (שלא קיימת). יש פוטנציאל אבל נצטרך לעשות לך סדרת חינוך על אופניים, מרתונים ואיך להתייחס לחיים האלה באופן כללי. אני לא אופטימי לגביך, אבל יש מצב שנצליח לעשות ממך בנאדם.";
+        } else {
+            img.src = "https://www.ידע.com/wp-content/uploads/2019/07/%D7%A7%D7%A7%D7%94.jpg";
+            rating.innerText = "אתה לא בכיוון.";
+            feedback.innerText = "שמע, זה לא אני, זה אתה. נסה ביום אחר, אצל משפחה אחרת. בהצלחה בהמשך!";
+        }
+    }
+
+    function shareToWhatsApp() {
+        const userName = document.getElementById('user-name').value || "המועמד האנונימי";
+        const score = document.getElementById('score-display').innerText;
+        const text = encodeURIComponent(`היי רונן, זה ${userName}. עשיתי את המבחן שלך וקיבלתי ${score}. מה אתה אומר, אני בפנים?`);
+        window.open(`https://wa.me/972542569556?text=${text}`, '_blank');
+    }
+</script>
+
+</body>
+</html>
